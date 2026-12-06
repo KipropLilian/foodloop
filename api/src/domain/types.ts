@@ -1,6 +1,6 @@
 export interface Listing {
-  readonly id: string;
-  readonly donorId: string;
+  readonly id: number;
+  readonly donorId: number;
   readonly description: string;
   readonly totalPortions: number;
   readonly reservedPortions: number;
@@ -8,29 +8,34 @@ export interface Listing {
   readonly pickupEnd: Date;
 }
 
-export type ReservationStatus = 'active' | 'cancelled';
+export type ReservationStatus = 'ACTIVE' | 'CANCELLED';
 
 export interface Reservation {
-  readonly id: string;
-  readonly listingId: string;
-  readonly residentId: string;
+  readonly id: number;
+  readonly listingId: number;
+  readonly residentId: number;
   readonly portions: number;
   readonly status: ReservationStatus;
   readonly createdAt: Date;
 }
 
 export interface NewListingInput {
-  id: string;
-  donorId: string;
+  donorId: number;
   description: string;
   totalPortions: number;
   pickupStart: Date;
   pickupEnd: Date;
 }
 
-// Thrown for any rule the domain refuses. The message is safe to show to users.
+// 'invalid': the request is malformed. 'closed': the pickup window has ended.
+// 'conflict': the listing no longer has enough portions. Services map these to HTTP errors.
+export type DomainErrorKind = 'invalid' | 'closed' | 'conflict';
+
 export class DomainError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    readonly kind: DomainErrorKind = 'invalid',
+  ) {
     super(message);
     this.name = 'DomainError';
   }

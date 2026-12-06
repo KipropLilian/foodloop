@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  DONOR
+  RESIDENT
+}
+
+enum ReservationStatus {
+  ACTIVE
+  CANCELLED
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  name         String
+  password     String
+  role         Role          @default(RESIDENT)
+  createdAt    DateTime      @default(now())
+  listings     Listing[]
+  reservations Reservation[]
+}
+
+// A donor's surplus food, available for pickup inside one time window.
+// reservedPortions is kept in step with the reservations, inside a transaction.
+model Listing {
+  id               Int           @id @default(autoincrement())
+  donorId          Int
+  description      String
+  totalPortions    Int
+  reservedPortions Int           @default(0)
+  pickupStart      DateTime
+  pickupEnd        DateTime
+  createdAt        DateTime      @default(now())
+  donor            User          @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  reservations     Reservation[]
+
+  @@index([pickupEnd])
+}
+
+model Reservation {
+  id         Int               @id @default(autoincrement())
+  listingId  Int
+  residentId Int
+  portions   Int
+  status     ReservationStatus @default(ACTIVE)
+  createdAt  DateTime          @default(now())
+  listing    Listing           @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  resident   User              @relation(fields: [residentId], references: [id], onDelete: Cascade)
+
+  @@index([listingId])
+  @@index([residentId])
+}

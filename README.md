@@ -1,59 +1,96 @@
 # FoodLoop
 
-FoodLoop connects food businesses with surplus food to nearby residents who will eat it. Businesses post a listing with a pickup window, residents reserve portions, and the system makes sure no one is promised food that doesn't exist.
+FoodLoop connects food businesses that have surplus food with nearby residents who will eat it. A donor posts what's left, with a pickup window. Residents reserve portions. The system makes sure no one is promised food that doesn't exist, and cancellations return portions to the pool.
 
-**SDGs:** 2 (Zero Hunger) and 12 (Responsible Consumption and Production).
+**Live web app:** _add URL after deployment_ · **Live API:** _add URL after deployment_
 
-See [PITCH.md](./PITCH.md) for the problem, scope, users, and roadmap.
+## SDG alignment
 
-## Status
+- **SDG 2, Zero Hunger.** Surplus food that would be thrown away reaches people who need it.
+- **SDG 12, Responsible Consumption and Production.** Target 12.3 aims to halve global food waste at retail and consumer levels and reduce food losses along supply chains. FoodLoop diverts same-day surplus from the bin.
 
-Working now:
-- Listing creation with validation (whole portions, pickup window must be valid and not already ended)
-- Reservations that cannot oversell a listing
-- Cancellations that return portions to the pool, allowed until the pickup window closes
-- Impact estimate from collected portions (kg per portion is a stated assumption)
-- 13 unit tests covering the rules above
+## Features
 
-Not built yet: database, HTTP API, user accounts, web or mobile interface, deployment. See the roadmap in PITCH.md.
+**Residents**
+- See available food with the donor, pickup window, and portions left
+- Reserve between 1 and 10 portions per listing, with the server refusing anything more than what's left
+- See active reservations and cancel any of them until the pickup window closes
+
+**Donors**
+- Post a listing with a description, portion count, and pickup window
+- See their listings with how many portions are reserved and how many remain
+
+**Everyone**
+- An impact summary: portions currently committed and an estimated weight rescued
 
 ## Tech stack
 
-- TypeScript, run directly by Node 22.18+ (type stripping, no build step)
-- Node's built-in test runner (`node:test`), no test framework dependency
-- Planned: NestJS + Prisma + PostgreSQL for the API, React + Vite for the web app
+- **API:** NestJS 12, Prisma 6, PostgreSQL (Neon), JWT authentication, bcrypt, class-validator
+- **Web app:** React, Vite, TypeScript
+- **Testing:** Jest for unit tests, Jest with Supertest for end-to-end tests
+- **Hosting:** Render (API), Vercel (web app)
+
+## Design
+
+- **Pure business rules** live in `api/src/domain/` as plain functions that take the current time as a parameter. They return new values rather than changing inputs, so each rule can be tested without a database.
+- **Serializable transactions** for reservations and cancellations. Two residents reserving the last portion at the same moment can't both succeed; the loser gets a 409 and can retry.
+- **Stored reserved count** on each listing, updated in the same transaction as the reservation, so the availability check is a single read.
+- **Role guards** on every donor and resident route. A resident calling a donor route gets 403.
+
+See `DEPLOYMENT.md` for deployment steps and `CONTRIBUTIONS.md` for who built what.
 
 ## Setup
 
-Requires Node 22.18 or newer.
+Requires Node 24 (the tests rely on NestJS 12's ES module support).
+
+### API
 
 ```bash
-npm install
-npm test          # runs the unit tests
-npm run typecheck # checks types without emitting files
+cd api
+cp .env.example .env          # set DATABASE_URL and JWT_SECRET
+npm ci
+npx prisma migrate dev --name init
+npm run start:dev             # http://localhost:3000
 ```
 
-## Project layout
+### Web app
 
+```bash
+cd web
+cp .env.example .env          # VITE_API_URL=http://127.0.0.1:3000
+npm ci
+npm run dev                   # http://localhost:5173
 ```
-src/domain/types.ts          Listing, Reservation, and the DomainError type
-src/domain/listings.ts       Create listings, reserve portions, cancel reservations
-src/domain/impact.ts         Estimate food rescued from collected portions
-src/domain/listings.test.ts  Unit tests for all of the above
+
+### Tests
+
+```bash
+cd api
+npm test                      # unit tests: domain rules and reservation service (no database needed)
+npm run test:e2e              # end-to-end: auth, roles, reservations, oversell (needs a migrated database)
 ```
 
-The domain functions take the current time as a parameter and never change their inputs, so every rule can be tested without a database or a clock.
+## API
 
-## Design notes
+| Method | Route | Who |
+|---|---|---|
+| POST | `/auth/register` (role: DONOR or RESIDENT) | Public |
+| POST | `/auth/login` | Public, rate-limited |
+| GET | `/listings` | Public |
+| GET | `/listings/:id` | Public |
+| GET | `/listings/mine` | Donor |
+| POST | `/listings` | Donor |
+| POST | `/listings/:listingId/reservations` | Resident |
+| GET | `/reservations/mine` | Resident |
+| PATCH | `/reservations/:id/cancel` | Resident (owner only) |
+| GET | `/impact` | Public |
 
-- **No overselling:** a reservation is refused when the requested portions exceed what is left. In the database version, this check will run inside a transaction so two residents can't claim the last portion at the same time.
-- **Cancellations:** allowed only while the reservation is active and the pickup window is open, so donors can plan around a known number of collections.
-- **Impact:** the estimate is `portions × kg per portion`. The default of 0.4 kg is an assumption to be replaced with measured pickup data.
+## Known limitations
+
+- Donor accounts are self-selected at registration. A verification step for food businesses is planned.
+- The impact figure is an estimate. The kilograms-per-portion value is an assumption, not measured data.
+- Food safety is the donor's responsibility. The app doesn't check storage or handling.
 
 ## Screenshots
 
-_To be added once the web interface exists._
-
-## Live URLs
-
-_Not deployed yet._
+_Add screenshots of: the resident view with reservations, the donor view with listing counts, the oversell error message, and the impact summary._
