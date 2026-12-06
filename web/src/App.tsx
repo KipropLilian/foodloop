@@ -3,7 +3,6 @@ import { loadSession, saveSession, type Session } from './api';
 import AuthPanel from './components/AuthPanel';
 import DonorView from './components/DonorView';
 import ImpactCard from './components/ImpactCard';
-import FoodIllustration from './components/FoodIllustration';
 import ResidentView from './components/ResidentView';
 
 type Notice = { kind: 'ok' | 'error'; text: string };
@@ -25,7 +24,6 @@ export default function App() {
           <h1>FoodLoop</h1>
           <p className="tagline">Surplus food from local businesses, reserved before it goes to waste.</p>
         </div>
-        <FoodIllustration />
         {session && (
           <div className="account">
             <span className="muted">{session.user.name} · {session.user.role === 'DONOR' ? 'Donor' : 'Resident'}</span>
