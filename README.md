@@ -1,8 +1,7 @@
 # FoodLoop
 
 FoodLoop connects food businesses that have surplus food with nearby residents who will eat it. A donor posts what's left, with a pickup window. Residents reserve portions. The system makes sure no one is promised food that doesn't exist, and cancellations return portions to the pool.
-
-**Live web app:** _add URL after deployment_ · **Live API:** _add URL after deployment_
+**Live web app:** https://foodloop-swart.vercel.app/ · **Live API:** https://foodloop-j93d.onrender.com
 
 ## SDG alignment
 
@@ -93,4 +92,7 @@ npm run test:e2e              # end-to-end: auth, roles, reservations, oversell 
 
 ## Screenshots
 
-_Add screenshots of: the resident view with reservations, the donor view with listing counts, the oversell error message, and the impact summary._
+![Resident view](docs/screenshots/resident.png)
+![Donor view](docs/screenshots/donor.png)
+![Oversell error](docs/screenshots/oversell.png)
+![Impact summary](docs/screenshots/impact.png)
