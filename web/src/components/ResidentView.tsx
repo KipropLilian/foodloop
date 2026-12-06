@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch, type Reservation, type Session } from '../api';
 import { formatWindow } from '../format';
+import PortionBar from './PortionBar';
 
 export interface Listing {
   id: number;
@@ -113,6 +114,7 @@ function ListingCard({ listing, onReserve }: { listing: Listing; onReserve: (id:
       <h3>{listing.description}</h3>
       <div className="muted">Pickup {formatWindow(listing.pickupStart, listing.pickupEnd)}</div>
       <div className="left">{left} of {listing.totalPortions} portions left</div>
+      <PortionBar total={listing.totalPortions} reserved={listing.reservedPortions} />
       <div className="reserve-row">
         <input
           type="number"

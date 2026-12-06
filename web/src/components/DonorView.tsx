@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { apiFetch, type Session } from '../api';
 import { formatWindow, toInputValue } from '../format';
 import type { Listing } from './ResidentView';
+import PortionBar from './PortionBar';
 
 export default function DonorView({
   session,
@@ -90,13 +91,14 @@ export default function DonorView({
       ) : (
         <table className="table">
           <thead>
-            <tr><th>Food</th><th>Pickup</th><th>Reserved</th><th>Left</th></tr>
+            <tr><th>Food</th><th>Pickup</th><th>Progress</th><th>Reserved</th><th>Left</th></tr>
           </thead>
           <tbody>
             {listings.map((l) => (
               <tr key={l.id}>
                 <td>{l.description}</td>
                 <td>{formatWindow(l.pickupStart, l.pickupEnd)}</td>
+                <td><PortionBar total={l.totalPortions} reserved={l.reservedPortions} /></td>
                 <td>{l.reservedPortions}</td>
                 <td>{l.availablePortions}</td>
               </tr>

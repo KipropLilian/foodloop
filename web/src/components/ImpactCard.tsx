@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../api';
+import CountUp from './CountUp';
 
 interface Impact {
   portions: number;
@@ -15,14 +16,20 @@ export default function ImpactCard() {
   }, []);
 
   if (!impact) return null;
+  const kgDecimals = Number.isInteger(impact.estimatedKgRescued) ? 0 : 1;
+
   return (
     <section className="summary" aria-label="Food rescue impact">
       <div className="stat">
-        <span className="stat-value">{impact.portions}</span>
+        <span className="stat-value">
+          <CountUp value={impact.portions} />
+        </span>
         <span>portions committed to rescue</span>
       </div>
       <div className="stat">
-        <span className="stat-value">{impact.estimatedKgRescued} kg</span>
+        <span className="stat-value">
+          <CountUp value={impact.estimatedKgRescued} decimals={kgDecimals} /> kg
+        </span>
         <span>estimated food rescued ({impact.note})</span>
       </div>
     </section>

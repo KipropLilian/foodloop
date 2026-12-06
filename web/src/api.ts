@@ -1,4 +1,4 @@
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '');
+const API_URL = import.meta.env.VITE_API_URL as string | undefined;
 
 export interface User {
   id: number;

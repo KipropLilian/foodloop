@@ -61,3 +61,38 @@ button.link { border: none; background: none; color: var(--accent); padding: 0.5
 .table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 .table th, .table td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); }
 .table th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+
+/* ---- Visual polish: progress bars, illustration, motion ---- */
+.portion-bar { height: 8px; background: #e6ece7; border-radius: 999px; overflow: hidden; margin: 0.4rem 0 0.2rem; min-width: 80px; }
+.portion-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6fb98a, #2e7d4f); transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.portion-fill.low { background: linear-gradient(90deg, #f0c060, #d98a2b); }
+.portion-fill.sold { background: #a6aea9; }
+
+.food-art { width: 140px; height: auto; flex-shrink: 0; }
+.food-art .bowl { fill: #e6c49a; }
+.food-art .rim { fill: #cfa372; }
+.food-art .shadow { fill: #dfe7e1; }
+.food-art .fruit.red { fill: #d9534f; }
+.food-art .fruit.orange { fill: #f0a040; }
+.food-art .fruit.green { fill: #6fbf73; }
+.food-art .bread { fill: #c98f4e; }
+.food-art .steam path { fill: none; stroke: #b9c9bd; stroke-width: 3; stroke-linecap: round; opacity: 0.4; animation: steam 2.8s ease-in-out infinite; }
+.food-art .steam path:nth-child(2) { animation-delay: 0.5s; }
+.food-art .steam path:nth-child(3) { animation-delay: 1s; }
+@keyframes steam {
+  0%, 100% { opacity: 0.2; transform: translateY(4px); }
+  50% { opacity: 0.9; transform: translateY(-4px); }
+}
+
+.card { animation: rise 0.5s ease both; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(29, 37, 33, 0.08); }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .food-art .steam path, .card { animation: none; }
+  .card:hover { transform: none; }
+  .portion-fill { transition: none; }
+}
