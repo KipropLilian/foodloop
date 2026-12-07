@@ -44,4 +44,8 @@ Register a donor and a resident through the web app, or run the register route f
 
 ## Problems encountered and fixed
 
-_Record each real problem: the error text, the cause, and the fix. Examples to check for: a CORS error because `CORS_ORIGIN` didn't match the Vercel URL, a Prisma "client not generated" crash on startup, a 404 on refresh, a migration applied to the wrong database, a JWT secret mismatch._
+- Registration failed with "Cannot POST //auth/register". The cause was a trailing slash in VITE_API_URL, which the web app appended to. Fixed by stripping trailing slashes in web/src/api.ts, then redeploying.
+- The API was not reachable from the web app until the Render build used Root Directory "api" and the correct build and start commands.
+- The first request after a quiet period took 30 to 60 seconds, because Render's free plan sleeps. Noted as a limitation.
+- End-to-end tests timed out in the beforeAll hook on the hosted database. Fixed by setting testTimeout to 60000 in test/jest-e2e.json.
+- The Vercel build failed after removing components that were still imported. Fixed by removing the stale imports before redeploying.
