@@ -2,7 +2,7 @@
 
 ## Individual contributor
 
-**Name:** _your name_
+**Name:** Lilian Jepkorir Kiprop 
 
 Built FoodLoop individually:
 
@@ -12,4 +12,3 @@ Built FoodLoop individually:
 - **Web app:** React screens for residents and donors, login and registration, and the impact summary.
 - **Deployment and documentation:** Render and Vercel setup, README, DEPLOYMENT.md, and this log.
 
-_Add the dates and links for your pull requests here._
